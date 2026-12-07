@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JRT7 — Sign In</title>
+  <title>JRT — Sign In</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0f172a" />
   <style>
@@ -33,6 +33,37 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
+      position: relative;
+    }
+
+    /* Live Clock Box in Top-Right Corner */
+    .clock-card {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background-color: var(--card-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px 18px;
+      text-align: right;
+      z-index: 100;
+    }
+
+    .clock-time {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.35);
+    }
+
+    .clock-date {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
     }
 
     .login-wrapper {
@@ -56,19 +87,18 @@
 
     .brand-header {
       margin-bottom: 24px;
+      text-align: center;
     }
 
     .brand-header h1 {
-      font-size: 1.5rem;
-      font-weight: 800;
-      letter-spacing: 1.2px;
-      color: #94a3b8;
-      margin-bottom: 4px;
-    }
-
-    .brand-header p {
-      font-size: 0.85rem;
-      color: var(--text-secondary);
+      font-size: 2.2rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #ffffff;
+      text-shadow:
+        0 0 7px rgba(255, 255, 255, 0.9),
+        0 0 18px rgba(255, 255, 255, 0.65),
+        0 0 32px rgba(255, 255, 255, 0.4);
     }
 
     .form-group {
@@ -193,11 +223,15 @@
   </style>
 </head>
 <body>
+  <div class="clock-card">
+    <div class="clock-time" id="live-time">--:--:--</div>
+    <div class="clock-date" id="live-date">---</div>
+  </div>
+
   <div class="login-wrapper">
     <div class="auth-card">
       <div class="brand-header">
-        <h1>JRT7</h1>
-        <p>Operations Hub</p>
+        <h1>JRT</h1>
       </div>
 
       <form id="login-form">
@@ -224,6 +258,27 @@
     </div>
   </div>
 
+  <script>
+    function updateClock() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('en-GB', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+      const dateStr = now.toLocaleDateString('en-GB', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+      });
+      document.getElementById('live-time').textContent = timeStr;
+      document.getElementById('live-date').textContent = dateStr;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import {
@@ -246,6 +301,7 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
 
+    const loginForm = document.getElementById('login-form');
     const emailInput = document.getElementById('email');
     const passwordInput = document.getElementById('password');
     const messageEl = document.getElementById('message');
@@ -256,8 +312,8 @@
       }
     });
 
-    document.getElementById('login-form').addEventListener('submit', (e) => {
-      e.preventDefault();
+    function handleLogin(e) {
+      if (e) e.preventDefault();
       messageEl.textContent = "";
 
       signInWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value)
@@ -272,6 +328,17 @@
           messageEl.style.color = '#f87171';
           messageEl.textContent = "Invalid email or password.";
         });
+    }
+
+    loginForm.addEventListener('submit', handleLogin);
+
+    [emailInput, passwordInput].forEach((input) => {
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          loginForm.requestSubmit();
+        }
+      });
     });
 
     const resetForm = document.getElementById('reset-form');
