@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>JRT — Sign In</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#18181b" />
   <style>
     :root {
-      --main-bg: #0f172a;
-      --card-bg: rgba(255, 255, 255, 0.05);
-      --input-bg: rgba(15, 23, 42, 0.6);
-      --btn-bg: rgba(255, 255, 255, 0.12);
-      --btn-hover: rgba(255, 255, 255, 0.18);
+      --main-bg: #121214;
+      --card-bg: rgba(24, 24, 27, 0.7);
+      --input-bg: rgba(9, 9, 11, 0.8);
+      --btn-bg: rgba(39, 39, 42, 0.6);
+      --btn-hover: rgba(63, 63, 70, 0.8);
       --border-subtle: rgba(255, 255, 255, 0.08);
-      --text-primary: #ffffff;
-      --text-secondary: #94a3b8;
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
     }
 
     * {
@@ -55,9 +55,10 @@
       font-size: 1.15rem;
       font-weight: 700;
       letter-spacing: 0.8px;
-      color: #ffffff;
+      color: #e4e4e7;
       font-variant-numeric: tabular-nums;
-      text-shadow: 0 0 6px rgba(255, 255, 255, 0.25);
+      /* Minimal greyish neon glow */
+      text-shadow: 0 0 4px rgba(228, 228, 231, 0.15);
     }
 
     .clock-date {
@@ -94,15 +95,15 @@
       font-size: 2.2rem;
       font-weight: 900;
       letter-spacing: 3px;
-      color: #ffffff;
-      /* Softened neon glow combined with a clean black text outline */
+      color: #f4f4f5;
+      /* Heavy black outline with minimal grey neon glow */
       text-shadow:
         -1px -1px 0 #000000,
          1px -1px 0 #000000,
         -1px  1px 0 #000000,
          1px  1px 0 #000000,
-         0 0 4px rgba(255, 255, 255, 0.5),
-         0 0 10px rgba(255, 255, 255, 0.25);
+         0 0 2px rgba(244, 244, 245, 0.3),
+         0 0 6px rgba(161, 161, 170, 0.15);
     }
 
     .form-group {
@@ -125,11 +126,11 @@
     }
 
     input::placeholder {
-      color: #64748b;
+      color: #71717a;
     }
 
     input:focus {
-      border-color: rgba(255, 255, 255, 0.25);
+      border-color: rgba(255, 255, 255, 0.2);
     }
 
     .btn-primary {
@@ -176,7 +177,7 @@
     .btn-reset-toggle {
       background: none;
       border: none;
-      color: #cbd5e1;
+      color: #d4d4d8;
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
@@ -202,9 +203,9 @@
 
     .btn-secondary {
       width: 100%;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(24, 24, 27, 0.5);
       border: 1px solid var(--border-subtle);
-      color: #cbd5e1;
+      color: #d4d4d8;
       padding: 9px 12px;
       border-radius: 6px;
       font-size: 0.84rem;
@@ -214,7 +215,7 @@
     }
 
     .btn-secondary:hover {
-      background: rgba(15, 23, 42, 0.75);
+      background: rgba(39, 39, 42, 0.8);
       color: #ffffff;
     }
 
@@ -322,7 +323,7 @@
 
       signInWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value)
         .then(() => {
-          messageEl.style.color = '#4ade80';
+          messageEl.style.color = '#a1a1aa';
           messageEl.textContent = "Signed in. Redirecting...";
           setTimeout(() => {
             window.location.replace("home.html");
@@ -368,7 +369,7 @@
 
       sendPasswordResetEmail(auth, targetEmail)
         .then(() => {
-          messageEl.style.color = '#4ade80';
+          messageEl.style.color = '#a1a1aa';
           messageEl.textContent = "Password reset link sent to " + targetEmail;
           resetForm.classList.remove('open');
         })
