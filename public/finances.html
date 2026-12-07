@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JRT7 — Finances & Taxes</title>
+
+  <!-- Include PDF.js Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  </script>
+
+  <style>
+    :root {
+      --sidebar-bg: rgba(255, 255, 255, 0.05);
+      --sidebar-hover: rgba(255, 255, 255, 0.08);
+      --sidebar-active: rgba(255, 255, 255, 0.12);
+      --main-bg: #0f172a;
+      --card-bg: rgba(255, 255, 255, 0.04);
+      --cell-bg: rgba(15, 23, 42, 0.55);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --text-primary: #ffffff;
+      --text-secondary: #94a3b8;
+      --accent-blue: #3b82f6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--main-bg);
+      color: var(--text-primary);
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      width: 220px;
+      background-color: var(--sidebar-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 16px;
+      flex-shrink: 0;
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .sidebar-brand h2 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: #94a3b8;
+      padding: 0 8px 24px 8px;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item a {
+      display: block;
+      padding: 10px 12px;
+      border-radius: 6px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-item a:hover {
+      background-color: var(--sidebar-hover);
+      color: #ffffff;
+    }
+
+    .nav-item a.active {
+      background-color: var(--sidebar-active);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      padding: 16px 8px 0 8px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .user-info .name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .user-info .version {
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+
+    .btn-logout {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-logout:hover {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    /* Main Content Area */
+    .main-content {
+      flex: 1;
+      padding: 32px 36px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .hub-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .hub-title-group h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
+    .hub-subtitle {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .clock-box {
+      text-align: right;
+    }
+
+    .clock-date {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.6px;
+      margin-bottom: 2px;
+    }
+
+    .clock-time {
+      font-size: 1.45rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border-subtle);
+      padding: 24px;
+      border-radius: 10px;
+    }
+
+    .card h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: var(--text-primary);
+    }
+
+    .card p {
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+
+    /* Summary Grid */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 15px;
+    }
+
+    .stat-box {
+      background: var(--cell-bg);
+      border: 1px solid var(--border-subtle);
+      padding: 18px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .stat-box h4 {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-box .amount {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .amount.income { color: #34d399; }
+    .amount.expense { color: #f87171; }
+    .amount.buffer { color: #60a5fa; }
+
+    /* Form and Upload */
+    .finance-form {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 15px;
+      align-items: center;
+    }
+
+    input, select {
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.6);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      flex: 1;
+      min-width: 150px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent-blue);
+    }
+
+    button {
+      padding: 10px 18px;
+      border-radius: 6px;
+      border: none;
+      background: var(--accent-blue);
+      color: white;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    button:hover { background: #2563eb; }
+
+    .upload-zone {
+      border: 2px dashed var(--border-subtle);
+      padding: 20px;
+      text-align: center;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.3);
+      margin-top: 15px;
+    }
+
+    input[type="file"] {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+    }
+
+    /* Progress bar styles */
+    #progress-container { display: none; margin-top: 15px; text-align: left; }
+    progress { width: 100%; height: 12px; border-radius: 6px; overflow: hidden; accent-color: var(--accent-blue); }
+    progress::-webkit-progress-bar { background-color: var(--border-subtle); border-radius: 6px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      background: var(--cell-bg);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.88rem;
+    }
+
+    th {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    td { color: #e2e8f0; }
+
+    .delete-btn {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border-radius: 4px;
+    }
+    .delete-btn:hover { background: rgba(239, 68, 68, 0.35); }
+  </style>
+</head>
+<body>
+
+  <!-- Left Sidebar -->
+  <aside class="sidebar">
+    <div>
+      <div class="sidebar-brand">
+        <h2>JRT7</h2>
+      </div>
+      <ul class="nav-list">
+        <li class="nav-item"><a href="home.html">Dashboard</a></li>
+        <li class="nav-item"><a href="calendar.html">Schedule & Shows</a></li>
+        <li class="nav-item"><a href="finances.html" class="active">Finances & Taxes</a></li>
+        <li class="nav-item"><a href="settings.html">Settings</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="name" id="user-name">Jack Rudd</div>
+        <div class="version">v3.475</div>
+      </div>
+      <button class="btn-logout" id="btn-logout">Log Out</button>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="main-content">
+    <div class="hub-header">
+      <div class="hub-title-group">
+        <h1>Financial & Tax Ledger</h1>
+        <p class="hub-subtitle">Log production gig income, parse PDF invoices automatically, and track UK Self Assessment estimates.</p>
+      </div>
+
+      <div class="header-right">
+        <div class="clock-box">
+          <div class="clock-date" id="live-date">SUNDAY, 6 DECEMBER 2026</div>
+          <div class="clock-time" id="live-clock">20:30:00</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overview Cards -->
+    <div class="card">
+      <h3>Financial Summary</h3>
+      <div class="summary-grid">
+        <div class="stat-box">
+          <h4>Total Income</h4>
+          <div class="amount income" id="total-income">£0.00</div>
+        </div>
+        <div class="stat-box">
+          <h4>Total Outgoings</h4>
+          <div class="amount expense" id="total-expense">£0.00</div>
+        </div>
+        <div class="stat-box">
+          <h4>Net Profit</h4>
+          <div class="amount" id="net-profit">£0.00</div>
+        </div>
+        <div class="stat-box">
+          <h4>Est. Total Tax</h4>
+          <div class="amount" id="est-tax" style="color: #facc15;">£0.00</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- UK Self Assessment Breakdown Card -->
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
+        <div>
+          <h3>🇬🇧 UK Self Assessment Breakdown (2026/27)</h3>
+          <p>Tracks earnings against the £12,570 tax-free allowance before calculating tax due.</p>
+        </div>
+        <select id="tax-year" style="max-width: 180px;">
+          <option value="2026/27">Tax Year: 2026/27</option>
+          <option value="2025/26">Tax Year: 2025/26</option>
+        </select>
+      </div>
+
+      <div class="summary-grid">
+        <div class="stat-box">
+          <h4 id="buffer-title">Tax-Free Buffer Left</h4>
+          <div class="amount buffer" id="tax-buffer">£12,570.00</div>
+        </div>
+        <div class="stat-box">
+          <h4>Income Tax Due</h4>
+          <div class="amount" id="income-tax-due">£0.00</div>
+        </div>
+        <div class="stat-box">
+          <h4>Class 4 NI Due</h4>
+          <div class="amount" id="class4-ni-due">£0.00</div>
+        </div>
+        <div class="stat-box">
+          <h4>Total Tax Owed</h4>
+          <div class="amount" id="total-sa-tax" style="color: #facc15;">£0.00</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PDF Invoice Auto-Parser Card -->
+    <div class="card">
+      <h3>📄 Auto-Scan PDF Invoice</h3>
+      <p style="margin-bottom: 12px;">Upload an invoice PDF to automatically parse details into your entry form.</p>
+      <div class="upload-zone">
+        <input type="file" id="invoice-file" accept="application/pdf">
+
+        <!-- Progress Bar Container -->
+        <div id="progress-container">
+          <div style="display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 6px; color: var(--text-secondary);">
+            <span id="progress-status-text">Reading PDF...</span>
+            <span id="progress-percentage">0%</span>
+          </div>
+          <progress id="upload-progress" value="0" max="100"></progress>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Transaction Form -->
+    <div class="card">
+      <h3>Add Transaction Entry</h3>
+      <div class="finance-form">
+        <input type="text" id="desc" placeholder="Description (e.g., Invoice #INV-1042)">
+        <input type="number" id="amount" placeholder="Amount (£)" step="0.01">
+        <select id="type">
+          <option value="income">Income (In)</option>
+          <option value="expense">Outgoing (Out)</option>
+        </select>
+        <button id="btn-add">Add Entry</button>
+      </div>
+    </div>
+
+    <!-- Transactions Table -->
+    <div class="card">
+      <h3>Transaction History</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Description</th>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="transaction-rows">
+          <!-- Populated by JS -->
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBommTiGik2BbHQWRTGYfUK8WnUFI_O5Po",
+      authDomain: "jrt7-a846d.firebaseapp.com",
+      projectId: "jrt7-a846d",
+      storageBucket: "jrt7-a846d.firebasestorage.app",
+      messagingSenderId: "567015070236",
+      appId: "1:567015070236:web:acdc235dfcfa73a5be1dd9",
+      measurementId: "G-PE423K3932"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    // Protected Auth state check preventing race condition blanks
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById("user-name").innerText = user.email ? user.email.split('@')[0] : "Jack Rudd";
+      } else {
+        window.location.replace("index.html");
+      }
+    });
+
+    async function handleLogout() {
+      try {
+        await signOut(auth);
+        window.location.replace("index.html");
+      } catch (error) {
+        console.error("Sign out error:", error);
+      }
+    }
+
+    document.getElementById("btn-logout").addEventListener("click", handleLogout);
+
+    // Live Clock
+    function updateClock() {
+      const now = new Date();
+      const timeEl = document.getElementById('live-clock');
+      const dateEl = document.getElementById('live-date');
+      if (timeEl) timeEl.textContent = now.toLocaleTimeString('en-GB');
+      if (dateEl) {
+        dateEl.textContent = now.toLocaleDateString('en-GB', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        }).toUpperCase();
+      }
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // Safe Finance State Management
+    let transactions = [];
+    try {
+      transactions = JSON.parse(localStorage.getItem('crew_finances')) || [];
+    } catch (e) {
+      transactions = [];
+      localStorage.removeItem('crew_finances');
+    }
+
+    const incomeEl = document.getElementById('total-income');
+    const expenseEl = document.getElementById('total-expense');
+    const netProfitEl = document.getElementById('net-profit');
+    const estTaxEl = document.getElementById('est-tax');
+    const tableBody = document.getElementById('transaction-rows');
+
+    function calculateUKSelfAssessment(grossIncome, expenses) {
+      const profit = Math.max(0, grossIncome - expenses);
+
+      let personalAllowance = 12570;
+      if (profit > 100000) {
+        personalAllowance = Math.max(0, 12570 - Math.floor((profit - 100000) / 2));
+      }
+
+      let taxBuffer = Math.max(0, personalAllowance - profit);
+      let taxableProfit = Math.max(0, profit - personalAllowance);
+
+      let incomeTax = 0;
+      if (taxableProfit > 0) {
+        const basicBand = Math.min(taxableProfit, 37700);
+        incomeTax += basicBand * 0.20;
+      }
+      if (taxableProfit > 37700) {
+        const higherBand = Math.min(taxableProfit - 37700, 125140 - 37700);
+        incomeTax += higherBand * 0.40;
+      }
+      if (profit > 125140) {
+        incomeTax += (profit - 125140) * 0.45;
+      }
+
+      let class4NI = 0;
+      if (profit > 12570) {
+        const niMainBand = Math.min(profit, 50270) - 12570;
+        class4NI += niMainBand * 0.06;
+      }
+      if (profit > 50270) {
+        class4NI += (profit - 50270) * 0.02;
+      }
+
+      return {
+        taxBuffer: taxBuffer.toFixed(2),
+        taxableProfit: taxableProfit.toFixed(2),
+        incomeTax: incomeTax.toFixed(2),
+        class4NI: class4NI.toFixed(2),
+        totalTax: (incomeTax + class4NI).toFixed(2),
+        isOverThreshold: profit > personalAllowance
+      };
+    }
+
+    function renderFinances() {
+      tableBody.innerHTML = "";
+      let totalInc = 0;
+      let totalExp = 0;
+
+      transactions.forEach((tx, index) => {
+        if (tx.type === 'income') {
+          totalInc += Number(tx.amount);
+        } else {
+          totalExp += Number(tx.amount);
+        }
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${tx.desc}</td>
+          <td style="text-transform: capitalize; font-weight: 600; color: ${tx.type === 'income' ? '#34d399' : '#f87171'};">${tx.type}</td>
+          <td>£${Number(tx.amount).toFixed(2)}</td>
+          <td><button class="delete-btn" onclick="window.deleteTx(${index})">Delete</button></td>
+        `;
+        tableBody.appendChild(tr);
+      });
+
+      const net = totalInc - totalExp;
+      const taxData = calculateUKSelfAssessment(totalInc, totalExp);
+
+      incomeEl.textContent = `£${totalInc.toFixed(2)}`;
+      expenseEl.textContent = `£${totalExp.toFixed(2)}`;
+      netProfitEl.textContent = `£${net.toFixed(2)}`;
+      estTaxEl.textContent = `£${taxData.totalTax}`;
+
+      const bufferTitleEl = document.getElementById('buffer-title');
+      const bufferAmountEl = document.getElementById('tax-buffer');
+
+      if (taxData.isOverThreshold) {
+        bufferTitleEl.textContent = "Taxable Profit";
+        bufferAmountEl.textContent = `£${Number(taxData.taxableProfit).toLocaleString('en-GB', { minimumFractionDigits: 2 })}`;
+        bufferAmountEl.style.color = "#f87171";
+      } else {
+        bufferTitleEl.textContent = "Tax-Free Buffer Left";
+        bufferAmountEl.textContent = `£${Number(taxData.taxBuffer).toLocaleString('en-GB', { minimumFractionDigits: 2 })}`;
+        bufferAmountEl.style.color = "#60a5fa";
+      }
+
+      document.getElementById('income-tax-due').textContent = `£${taxData.incomeTax}`;
+      document.getElementById('class4-ni-due').textContent = `£${taxData.class4NI}`;
+      document.getElementById('total-sa-tax').textContent = `£${taxData.totalTax}`;
+
+      localStorage.setItem('crew_finances', JSON.stringify(transactions));
+    }
+
+    document.getElementById('invoice-file').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      const progressContainer = document.getElementById('progress-container');
+      const progressBar = document.getElementById('upload-progress');
+      const progressPercent = document.getElementById('progress-percentage');
+      const statusText = document.getElementById('progress-status-text');
+
+      if (!file) return;
+      progressContainer.style.display = 'block';
+      progressBar.value = 10;
+      progressPercent.textContent = '10%';
+      statusText.textContent = `Reading ${file.name}...`;
+
+      try {
+        const reader = new FileReader();
+        const readFilePromise = new Promise((resolve, reject) => {
+          reader.onprogress = (event) => {
+            if (event.lengthComputable) {
+              const percentLoaded = Math.round((event.loaded / event.total) * 40);
+              progressBar.value = percentLoaded;
+              progressPercent.textContent = `${percentLoaded}%`;
+            }
+          };
+          reader.onload = (event) => resolve(event.target.result);
+          reader.onerror = (error) => reject(error);
+          reader.readAsArrayBuffer(file);
+        });
+
+        const arrayBuffer = await readFilePromise;
+
+        progressBar.value = 50;
+        progressPercent.textContent = '50%';
+        statusText.textContent = "Parsing PDF text structure...";
+
+        const loadingTask = pdfjsLib.getDocument({
+          data: arrayBuffer,
+          onProgress: (progressData) => {
+            if (progressData.total) {
+              const pdfPercent = 50 + Math.round((progressData.loaded / progressData.total) * 40);
+              progressBar.value = pdfPercent;
+              progressPercent.textContent = `${pdfPercent}%`;
+            }
+          }
+        });
+
+        const pdfDoc = await loadingTask.promise;
+        let fullText = "";
+
+        for (let i = 1; i <= pdfDoc.numPages; i++) {
+          const page = await pdfDoc.getPage(i);
+          const textContent = await page.getTextContent();
+          fullText += textContent.items.map(item => item.str).join(" ") + " ";
+        }
+
+        progressBar.value = 95;
+        progressPercent.textContent = '95%';
+        statusText.textContent = "Extracting invoice details...";
+
+        const invoiceNumMatch = fullText.match(/(?:Invoice\s*(?:No\.?|Number|#)[\s:]*([A-Za-z0-9\-]+))/i) || fullText.match(/(?:Inv[\s\-]*([0-9]+))/i);
+        const amountMatch = fullText.match(/(?:Total|Amount Due|Balance)[\s:]*([£$€]?\s*\d+(?:\.\d{2})?)/i) || fullText.match(/[£$€]\s*(\d+(?:\.\d{2})?)/);
+
+        if (invoiceNumMatch) {
+          document.getElementById('desc').value = `Invoice #${invoiceNumMatch[1]}`;
+        }
+        if (amountMatch) {
+          const cleanAmount = amountMatch[1].replace(/[£$€,\s]/g, '');
+          document.getElementById('amount').value = cleanAmount;
+        }
+
+        progressBar.value = 100;
+        progressPercent.textContent = '100%';
+        statusText.textContent = "Complete! Populated into form.";
+
+        setTimeout(() => {
+          progressContainer.style.display = 'none';
+        }, 3000);
+
+      } catch (err) {
+        statusText.textContent = "Error reading PDF file.";
+        console.error(err);
+      }
+    });
+
+    document.getElementById('btn-add').addEventListener('click', () => {
+      const desc = document.getElementById('desc').value.trim();
+      const amount = document.getElementById('amount').value;
+      const type = document.getElementById('type').value;
+
+      if (!desc || !amount || isNaN(amount)) return;
+
+      transactions.push({ desc, amount: parseFloat(amount), type });
+      document.getElementById('desc').value = "";
+      document.getElementById('amount').value = "";
+      document.getElementById('invoice-file').value = "";
+      renderFinances();
+    });
+
+    window.deleteTx = function(index) {
+      transactions.splice(index, 1);
+      renderFinances();
+    };
+
+    renderFinances();
+  </script>
+</body>
+</html>

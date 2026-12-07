@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JRT7 — Sign In</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root {
+      --main-bg: #0f172a;
+      --card-bg: rgba(255, 255, 255, 0.05);
+      --input-bg: rgba(15, 23, 42, 0.6);
+      --btn-bg: rgba(255, 255, 255, 0.12);
+      --btn-hover: rgba(255, 255, 255, 0.18);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --text-primary: #ffffff;
+      --text-secondary: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--main-bg);
+      color: var(--text-primary);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-wrapper {
+      width: 100%;
+      max-width: 380px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .auth-card {
+      background-color: var(--card-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-header {
+      margin-bottom: 24px;
+    }
+
+    .brand-header h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+
+    .brand-header p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    input {
+      width: 100%;
+      background-color: var(--input-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 11px 14px;
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input::placeholder {
+      color: #64748b;
+    }
+
+    input:focus {
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background-color: var(--btn-bg);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 11px 14px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--btn-hover);
+    }
+
+    /* Reset Password Section */
+    .reset-section {
+      background-color: var(--card-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 18px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .reset-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .reset-header span {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .btn-reset-toggle {
+      background: none;
+      border: none;
+      color: #cbd5e1;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .btn-reset-toggle:hover {
+      color: #ffffff;
+    }
+
+    .reset-form {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .reset-form.open {
+      display: flex;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid var(--border-subtle);
+      color: #cbd5e1;
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(15, 23, 42, 0.75);
+      color: #ffffff;
+    }
+
+    #message {
+      font-size: 0.82rem;
+      min-height: 18px;
+      margin-top: 12px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-wrapper">
+    <div class="auth-card">
+      <div class="brand-header">
+        <h1>JRT7</h1>
+        <p>Operations Hub</p>
+      </div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <input type="email" id="email" placeholder="Email" required autocomplete="email" />
+          <input type="password" id="password" placeholder="Password" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn-primary" id="btn-login">Sign In</button>
+      </form>
+
+      <p id="message"></p>
+    </div>
+
+    <div class="reset-section">
+      <div class="reset-header">
+        <span>Forgot your password?</span>
+        <button type="button" class="btn-reset-toggle" id="toggle-reset">Reset Password</button>
+      </div>
+
+      <div class="reset-form" id="reset-form">
+        <input type="email" id="reset-email" placeholder="Enter your account email" />
+        <button type="button" class="btn-secondary" id="btn-send-reset">Send Reset Link</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      sendPasswordResetEmail,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBommTiGik2BbHQWRTGYfUK8WnUFI_O5Po",
+      authDomain: "jrt7-a846d.firebaseapp.com",
+      projectId: "jrt7-a846d",
+      storageBucket: "jrt7-a846d.firebasestorage.app",
+      messagingSenderId: "567015070236",
+      appId: "1:567015070236:web:acdc235dfcfa73a5be1dd9",
+      measurementId: "G-PE423K3932"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const messageEl = document.getElementById('message');
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        window.location.replace("home.html");
+      }
+    });
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      messageEl.textContent = "";
+
+      signInWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value)
+        .then(() => {
+          messageEl.style.color = '#4ade80';
+          messageEl.textContent = "Signed in. Redirecting...";
+          setTimeout(() => {
+            window.location.replace("home.html");
+          }, 600);
+        })
+        .catch(() => {
+          messageEl.style.color = '#f87171';
+          messageEl.textContent = "Invalid email or password.";
+        });
+    });
+
+    const resetForm = document.getElementById('reset-form');
+    const resetEmailInput = document.getElementById('reset-email');
+
+    document.getElementById('toggle-reset').addEventListener('click', () => {
+      resetForm.classList.toggle('open');
+      if (resetForm.classList.contains('open')) {
+        if (emailInput.value) {
+          resetEmailInput.value = emailInput.value;
+        }
+        resetEmailInput.focus();
+      }
+    });
+
+    document.getElementById('btn-send-reset').addEventListener('click', () => {
+      const targetEmail = resetEmailInput.value.trim();
+      if (!targetEmail) {
+        messageEl.style.color = '#f87171';
+        messageEl.textContent = "Please enter your email address first.";
+        return;
+      }
+
+      sendPasswordResetEmail(auth, targetEmail)
+        .then(() => {
+          messageEl.style.color = '#4ade80';
+          messageEl.textContent = "Password reset link sent to " + targetEmail;
+          resetForm.classList.remove('open');
+        })
+        .catch((error) => {
+          messageEl.style.color = '#f87171';
+          messageEl.textContent = error.message;
+        });
+    });
+  </script>
+</body>
+</html>

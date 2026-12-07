@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JRT7 — Settings</title>
+  <style>
+    :root {
+      --sidebar-bg: rgba(255, 255, 255, 0.05);
+      --sidebar-hover: rgba(255, 255, 255, 0.08);
+      --sidebar-active: rgba(255, 255, 255, 0.12);
+      --main-bg: #0f172a;
+      --card-bg: rgba(255, 255, 255, 0.04);
+      --cell-bg: rgba(15, 23, 42, 0.55);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --text-primary: #ffffff;
+      --text-secondary: #94a3b8;
+      --accent-blue: #3b82f6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--main-bg);
+      color: var(--text-primary);
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      width: 220px;
+      background-color: var(--sidebar-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 16px;
+      flex-shrink: 0;
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .sidebar-brand h2 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: #94a3b8;
+      padding: 0 8px 24px 8px;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item a {
+      display: block;
+      padding: 10px 12px;
+      border-radius: 6px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-item a:hover {
+      background-color: var(--sidebar-hover);
+      color: #ffffff;
+    }
+
+    .nav-item a.active {
+      background-color: var(--sidebar-active);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      padding: 16px 8px 0 8px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .user-info .name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .user-info .version {
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+
+    .btn-logout {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-logout:hover {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    /* Main Content Area */
+    .main-content {
+      flex: 1;
+      padding: 32px 36px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .hub-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .hub-title-group h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
+    .hub-subtitle {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .clock-box {
+      text-align: right;
+    }
+
+    .clock-date {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.6px;
+      margin-bottom: 2px;
+    }
+
+    .clock-time {
+      font-size: 1.45rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border-subtle);
+      padding: 24px;
+      border-radius: 10px;
+    }
+
+    .card h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: var(--text-primary);
+    }
+
+    .card p {
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      line-height: 1.4;
+      margin-bottom: 15px;
+    }
+
+    .form-group { margin-bottom: 15px; }
+    
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input, select {
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.6);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      width: 100%;
+      max-width: 400px;
+      display: block;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent-blue);
+    }
+
+    button {
+      padding: 10px 18px;
+      border-radius: 6px;
+      border: none;
+      background: var(--accent-blue);
+      color: white;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    button:hover { background: #2563eb; }
+
+    button.danger {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+    button.danger:hover { background: rgba(239, 68, 68, 0.35); }
+
+    #status-msg { font-weight: 600; font-size: 0.85rem; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+  <!-- Left Sidebar -->
+  <aside class="sidebar">
+    <div>
+      <div class="sidebar-brand">
+        <h2>JRT7</h2>
+      </div>
+      <ul class="nav-list">
+        <li class="nav-item"><a href="home.html">Dashboard</a></li>
+        <li class="nav-item"><a href="calendar.html">Schedule & Shows</a></li>
+        <li class="nav-item"><a href="finances.html">Finances & Taxes</a></li>
+        <li class="nav-item"><a href="settings.html" class="active">Settings</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="name" id="user-greeting">Jack Rudd</div>
+        <div class="version">v3.475</div>
+      </div>
+      <button class="btn-logout" id="btn-logout">Log Out</button>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="main-content">
+    <div class="hub-header">
+      <div class="hub-title-group">
+        <h1>Hub Settings</h1>
+        <p class="hub-subtitle">Manage your account security, local preferences, and stored data backups.</p>
+      </div>
+
+      <div class="header-right">
+        <div class="clock-box">
+          <div class="clock-date" id="live-date">SUNDAY, 6 DECEMBER 2026</div>
+          <div class="clock-time" id="live-clock">20:30:00</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Account Security Card -->
+    <div class="card">
+      <h3>Account Security</h3>
+      <p>Logged in as: <strong id="current-email" style="color: var(--text-primary);">Loading...</strong></p>
+      
+      <div class="form-group">
+        <label for="new-password">New Password</label>
+        <input type="password" id="new-password" placeholder="Enter new password (min 6 chars)">
+      </div>
+      <button id="btn-update-password">Update Password</button>
+      <p id="status-msg"></p>
+    </div>
+
+    <!-- Preferences Card -->
+    <div class="card">
+      <h3>App Preferences</h3>
+      <div class="form-group">
+        <label for="default-page">Default Landing Page</label>
+        <select id="default-page">
+          <option value="home.html">Home Dashboard</option>
+          <option value="calendar.html">Live Calendar</option>
+          <option value="finances.html">Finances & Taxes</option>
+        </select>
+      </div>
+      <button id="btn-save-prefs">Save Preferences</button>
+    </div>
+
+    <!-- Data Management Card -->
+    <div class="card">
+      <h3>Data & Backups</h3>
+      <p>Download a JSON backup of your financial transactions and events stored locally on this device.</p>
+      <button id="btn-export" style="background: #059669; margin-bottom: 15px;">Export Data Backup</button>
+      <div>
+        <button id="btn-clear" class="danger">Clear Local Storage Cache</button>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, updatePassword, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+    const firebaseConfig = {  
+      apiKey: "AIzaSyBommTiGik2BbHQWRTGYfUK8WnUFI_O5Po",
+      authDomain: "jrt7-a846d.firebaseapp.com",
+      projectId: "jrt7-a846d",
+      storageBucket: "jrt7-a846d.firebasestorage.app",
+      messagingSenderId: "567015070236",   
+      appId: "1:567015070236:web:acdc235dfcfa73a5be1dd9",
+      measurementId: "G-PE423K3932"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    let currentUser = null;
+
+    // Protected Auth state check preventing race condition blanks
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        currentUser = user;
+        document.getElementById("user-greeting").innerText = user.email ? user.email.split('@')[0] : "Jack Rudd";
+        document.getElementById("current-email").innerText = user.email;
+      } else {
+        window.location.replace("index.html");
+      }
+    });
+
+    async function handleLogout() {
+      try {
+        await signOut(auth);
+        window.location.replace("index.html");
+      } catch (error) {
+        console.error("Sign out error:", error);
+      }
+    }
+
+    document.getElementById("btn-logout").addEventListener("click", handleLogout);
+
+    // Live Clock
+    function updateClock() {
+      const now = new Date();
+      const timeEl = document.getElementById('live-clock');
+      const dateEl = document.getElementById('live-date');
+      if (timeEl) timeEl.textContent = now.toLocaleTimeString('en-GB');
+      if (dateEl) {
+        dateEl.textContent = now.toLocaleDateString('en-GB', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        }).toUpperCase();
+      }
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // Load saved preferences
+    const savedPage = localStorage.getItem('prod_default_page');
+    if (savedPage) {
+      document.getElementById('default-page').value = savedPage;
+    }
+
+    // Save Preferences
+    document.getElementById('btn-save-prefs').addEventListener('click', () => {
+      const selectedPage = document.getElementById('default-page').value;
+      localStorage.setItem('prod_default_page', selectedPage);
+      alert('Preferences saved successfully!');
+    });
+
+    // Update Password
+    document.getElementById('btn-update-password').addEventListener('click', () => {
+      const newPassword = document.getElementById('new-password').value;
+      const statusMsg = document.getElementById('status-msg');
+
+      if (!newPassword || newPassword.length < 6) {
+        statusMsg.style.color = '#f87171';
+        statusMsg.textContent = "Password must be at least 6 characters long.";
+        return;
+      }
+
+      if (currentUser) {
+        updatePassword(currentUser, newPassword).then(() => {
+          statusMsg.style.color = '#34d399';
+          statusMsg.textContent = "Password updated successfully!";
+          document.getElementById('new-password').value = "";
+        }).catch((error) => {
+          statusMsg.style.color = '#f87171';
+          statusMsg.textContent = "Error: " + error.message + " (Note: You may need to sign out and back in if your session is old).";
+        });
+      }
+    });
+
+    // Export Data Backup
+    document.getElementById('btn-export').addEventListener('click', () => {
+      const data = {
+        finances: JSON.parse(localStorage.getItem('crew_finances')) || [],
+        events: JSON.parse(localStorage.getItem('crew_events')) || []
+      };
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", "production_hub_backup.json");
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+    });
+
+    // Clear Local Storage
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      if (confirm("Are you sure you want to clear all local device data? This will reset your local transactions and cached lists.")) {
+        localStorage.clear();
+        alert("Local cache cleared.");
+        location.reload();
+      }
+    });
+  </script>
+</body>
+</html>

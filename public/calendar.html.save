@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Production Hub - Live Calendar</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: sans-serif; display: flex; height: 100vh; background-color: #f4f4f9; }
+
+    /* Sidebar */
+    sidebar {
+      width: 260px;
+      background: #2c3e50;
+      color: white;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .sidebar-top h2 { font-size: 1.2rem; margin-bottom: 20px; color: #3498db; }
+    .sidebar-menu { list-style: none; }
+    .sidebar-menu li { margin: 15px 0; }
+    .sidebar-menu a {
+      color: #ecf0f1;
+      text-decoration: none;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 4px;
+      transition: background 0.2s;
+    }
+    .sidebar-menu a:hover { background: #34495e; }
+
+    /* Main Content */
+    .main-content { flex: 1; padding: 40px; overflow-y: auto; }
+    .card { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 20px; }
+    
+    /* Calendar Header & Navigation Buttons */
+    .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .calendar-header h1 { color: #2c3e50; font-size: 1.5rem; margin: 0; }
+    .nav-btn { background: #e2e8f0; border: none; padding: 8px 14px; border-radius: 4px; cursor: pointer; font-weight: bold; color: #2c3e50; }
+    .nav-btn:hover { background: #cbd5e1; }
+
+    .weekdays { display: grid; grid-template-columns: repeat(7, 1fr); font-weight: bold; text-align: center; color: #7f8c8d; margin-bottom: 10px; }
+    .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+    
+    .day-cell {
+      background: #f8f9fa;
+      min-height: 90px;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #e1e8ed;
+      position: relative;
+    }
+    .day-number { font-weight: bold; font-size: 0.9rem; color: #333; display: inline-block; }
+    
+    /* Circular highlight badge for today */
+    .today-circle {
+      display: inline-flex;
+      width: 26px;
+      height: 26px;
+      background-color: #3498db;
+      color: white;
+      border-radius: 50%;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Event Form & Items */
+    .event-form { margin-top: 25px; display: flex; gap: 10px; flex-wrap: wrap; }
+    input, button { padding: 10px; border-radius: 4px; border: 1px solid #ccc; font-size: 0.95rem; }
+    button#btn-add-event { background: #3498db; color: white; border: none; cursor: pointer; }
+    button#btn-add-event:hover { background: #2980b9; }
+    .event-item { font-size: 0.75rem; background: #ebf5fb; color: #2980b9; padding: 2px 4px; border-radius: 3px; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <sidebar>
+    <div class="sidebar-top">
+      <h2>Production Hub</h2>
+      <ul class="sidebar-menu">
+        <li><a href="home.html">🏠 Home Dashboard</a></li>
+<li><a href="settings.html">⚙️ Settings</a></li>
+        <li><a href="calendar.html">📅 Live Calendar</a></li>
+      </ul>
+    </div>
+    <div>
+      <p id="user-greeting" style="font-size: 0.85rem; margin-bottom: 15px; color: #bdc3c7;">Loading...</p>
+      <button id="btn-logout" style="width: 100%; padding: 8px; border: none; border-radius: 4px; cursor: pointer; background: #e74c3c; color: white; font-weight: bold;">Sign Out</button>
+    </div>
+  </sidebar>
+
+  <!-- Calendar Content Area -->
+  <div class="main-content">
+    <div class="card">
+      <div class="calendar-header">
+        <button class="nav-btn" id="prev-month">◀ Prev</button>
+        <h1 id="month-year-title">November 2026</h1>
+        <button class="nav-btn" id="next-month">Next ▶</button>
+      </div>
+
+      <div class="weekdays">
+        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+      </div>
+      <div class="days-grid" id="calendar-days">
+        <!-- JavaScript populates days here -->
+      </div>
+    </div>
+
+    <!-- Add Event Card -->
+    <div class="card">
+      <h3>Add Crew Event</h3>
+      <div class="event-form">
+        <input type="date" id="event-date">
+        <input type="text" id="event-text" placeholder="Event description (e.g., Sound Check)">
+        <button id="btn-add-event">Add Event</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+    const firebaseConfig = {  
+      apiKey: "AIzaSyBommTiGik2BbHQWRTGYfUK8WnUFI_O5Po",
+      authDomain: "jrt7-a846d.firebaseapp.com",
+      projectId: "jrt7-a846d",
+      storageBucket: "jrt7-a846d.firebasestorage.app",
+      messagingSenderId: "567015070236",   
+      appId: "1:567015070236:web:acdc235dfcfa73a5be1dd9",
+      measurementId: "G-PE423K3932"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+// --- PASTE YOUR GOOGLE CLIENT ID HERE ---
+    const CLIENT_ID = '567015070236-ufd9kpciqo6u0u9r5nc51ep0k8i94amd.apps.googleusercontent.com';
+    const API_KEY = ''; 
+    const DISCOVERY_DOC = 'https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest';
+    const SCOPES = 'https://www.googleapis.com/auth/calendar.readonly';
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById("user-greeting").innerText = `${user.email}`;
+      } else {
+        window.location.href = "index.html";
+      }
+    });
+
+    const daysContainer = document.getElementById('calendar-days');
+    const monthYearTitle = document.getElementById('month-year-title');
+    
+    let events = JSON.parse(localStorage.getItem('crew_events')) || {};
+
+    // Track current viewing month/year for the scroller
+    let viewingDate = new Date();
+    let currentYear = viewingDate.getFullYear();
+    let currentMonth = viewingDate.getMonth();
+
+    function renderCalendar() {
+      daysContainer.innerHTML = "";
+
+      const firstDayOfMonth = new Date(currentYear, currentMonth, 1);
+      const options = { month: 'long', year: 'numeric' };
+      monthYearTitle.innerText = firstDayOfMonth.toLocaleDateString('en-US', options);
+
+      const firstDayIndex = firstDayOfMonth.getDay();
+      const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+      const today = new Date();
+      const todayDate = today.getDate();
+      const todayMonth = today.getMonth();
+      const todayYear = today.getFullYear();
+
+      // Blank spaces for offset
+      for (let i = 0; i < firstDayIndex; i++) {
+        const emptyCell = document.createElement('div');
+        emptyCell.className = 'day-cell';
+        emptyCell.style.opacity = '0.3';
+        daysContainer.appendChild(emptyCell);
+      }
+
+      // Populate days
+      for (let day = 1; day <= totalDays; day++) {
+        const cell = document.createElement('div');
+        cell.className = 'day-cell';
+        
+        const dateString = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        
+        const isToday = (day === todayDate && currentMonth === todayMonth && currentYear === todayYear);
+
+        let dayHtml = `<div class="day-number ${isToday ? 'today-circle' : ''}">${day}</div>`;
+
+        if (events[dateString]) {
+          events[dateString].forEach(evt => {
+            dayHtml += `<div class="event-item">${evt}</div>`;
+          });
+        }
+
+        cell.innerHTML = dayHtml;
+        daysContainer.appendChild(cell);
+      }
+    }
+
+    // Month Navigation Listeners
+    document.getElementById('prev-month').addEventListener('click', () => {
+      currentMonth--;
+      if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+      }
+      renderCalendar();
+    });
+
+    document.getElementById('next-month').addEventListener('click', () => {
+      currentMonth++;
+      if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+      }
+      renderCalendar();
+    });
+
+    // Add event button logic
+    document.getElementById('btn-add-event').addEventListener('click', () => {
+      const dateVal = document.getElementById('event-date').value;
+      const textVal = document.getElementById('event-text').value;
+
+      if (!dateVal || !textVal) {
+        alert("Please pick a date and enter an event description.");
+        return;
+      }
+
+      if (!events[dateVal]) {
+        events[dateVal] = [];
+      }
+      events[dateVal].push(textVal);
+
+      localStorage.setItem('crew_events', JSON.stringify(events));
+      document.getElementById('event-text').value = "";
+      renderCalendar();
+    });
+
+    renderCalendar();
+
+    // Logout
+    document.getElementById("btn-logout").addEventListener("click", () => {
+      signOut(auth).then(() => {
+        window.location.href = "index.html";
+      });
+    });
+  </script>
+</body>
+</html>
+
